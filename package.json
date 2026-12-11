@@ -1,0 +1,23 @@
+{
+  "name": "ajmal-hadiya",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "images": "node scripts/images.mjs",
+    "models:optimize": "node scripts/models-optimize.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.12.5",
+    "lenis": "^1.1.13",
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2",
+    "sharp": "^0.33.3",
+    "vite": "^5.2.0"
+  }
+}

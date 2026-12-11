@@ -1,0 +1,39 @@
+[7276:34276:1210/181538.400:INFO:third_party\webrtc\rtc_base\cpu_info.cc:77] Available number of cores: 8
+[27076:2024:1210/181538.454:WARNING:chrome\browser\extensions\external_registry_loader_win.cc:283] Error observing HKLM: 5
+[22772:34572:1210/181538.503:VERBOSE1:components\viz\service\main\viz_main_impl.cc:87] VizNullHypothesis is disabled (not a warning)
+[22772:31784:1210/181538.505:VERBOSE1:base\allocator\scheduler_loop_quarantine_config.cc:203] No entry found for gpu-process/viz-compositor.
+[23732:28432:1210/181538.646:INFO:third_party\webrtc\rtc_base\cpu_info.cc:77] Available number of cores: 8
+[28040:6940:1210/181538.652:INFO:third_party\webrtc\rtc_base\cpu_info.cc:77] Available number of cores: 8
+[5744:4956:1210/181538.669:INFO:third_party\webrtc\rtc_base\cpu_info.cc:77] Available number of cores: 8
+[11888:11120:1210/181539.011:INFO:third_party\webrtc\rtc_base\cpu_info.cc:77] Available number of cores: 8
+[33888:18532:1210/181539.066:INFO:third_party\webrtc\rtc_base\cpu_info.cc:77] Available number of cores: 8
+[25676:15052:1210/181539.126:INFO:third_party\webrtc\rtc_base\cpu_info.cc:77] Available number of cores: 8
+[27076:2024:1210/181539.270:ERROR:chrome\browser\task_manager\providers\fallback_task_provider.cc:126] Every renderer should have at least one task provided by a primary task provider. If a "Renderer" fallback task is shown, it is a bug. If you have repro steps, please file a new bug and tag it as a dependency of crbug.com/40528867.
+[4296:4156:1210/181539.329:INFO:third_party\webrtc\rtc_base\cpu_info.cc:77] Available number of cores: 8
+[27076:2024:1210/181539.378:ERROR:chrome\browser\task_manager\providers\fallback_task_provider.cc:126] Every renderer should have at least one task provided by a primary task provider. If a "Renderer" fallback task is shown, it is a bug. If you have repro steps, please file a new bug and tag it as a dependency of crbug.com/40528867.
+[17432:28860:1210/181539.396:INFO:third_party\webrtc\rtc_base\cpu_info.cc:77] Available number of cores: 8
+[27076:2024:1210/181539.479:ERROR:chrome\browser\task_manager\providers\fallback_task_provider.cc:126] Every renderer should have at least one task provided by a primary task provider. If a "Renderer" fallback task is shown, it is a bug. If you have repro steps, please file a new bug and tag it as a dependency of crbug.com/40528867.
+[5988:34056:1210/181539.728:INFO:third_party\webrtc\rtc_base\cpu_info.cc:77] Available number of cores: 8
+[7388:33980:1210/181539.766:INFO:third_party\webrtc\rtc_base\cpu_info.cc:77] Available number of cores: 8
+[33000:9828:1210/181539.791:INFO:third_party\webrtc\rtc_base\cpu_info.cc:77] Available number of cores: 8
+[27076:2024:1210/181539.949:WARNING:components\signin\internal\identity_manager\account_fetcher_service.cc:268] Edge does not support fetching account capabilities
+[27076:2024:1210/181539.949:WARNING:components\signin\internal\identity_manager\account_fetcher_service.cc:230] Should not execute: Tests depending on this function may fail
+[9464:16320:1210/181539.999:INFO:third_party\webrtc\rtc_base\cpu_info.cc:77] Available number of cores: 8
+[27076:2024:1210/181540.061:ERROR:chrome\browser\task_manager\providers\fallback_task_provider.cc:126] Every renderer should have at least one task provided by a primary task provider. If a "Renderer" fallback task is shown, it is a bug. If you have repro steps, please file a new bug and tag it as a dependency of crbug.com/40528867.
+[27076:2024:1210/181540.160:WARNING:chrome\browser\edge_pinned_sites\pinned_sites_cache.cc:304] Cache isn't initialized
+[27076:2024:1210/181540.286:ERROR:chrome\browser\task_manager\providers\fallback_task_provider.cc:126] Every renderer should have at least one task provided by a primary task provider. If a "Renderer" fallback task is shown, it is a bug. If you have repro steps, please file a new bug and tag it as a dependency of crbug.com/40528867.
+[25844:16548:1210/181540.326:INFO:third_party\webrtc\rtc_base\cpu_info.cc:77] Available number of cores: 8
+[27076:2024:1210/181540.516:ERROR:services\device\usb\usb_descriptors.cc:145] Failed to read length for configuration 1.
+[27076:2024:1210/181540.516:ERROR:services\device\usb\usb_descriptors.cc:145] Failed to read length for configuration 2.
+[27076:2024:1210/181540.516:ERROR:services\device\usb\usb_descriptors.cc:104] Failed to read all configuration descriptors. Expected 3, got 1.
+[27076:2024:1210/181540.516:ERROR:components\device_event_log\device_event_log_impl.cc:257] [18:15:40.517] USB: usb_device_win.cc:95 Failed to read descriptors from \\?\usb#vid_03f0&pid_a31d#0123456789abcdef#{a5dcbf10-6530-11d2-901f-00c04fb951ed}.
+[27076:2024:1210/181540.851:INFO:CONSOLE:6821] "[ProtocolLaunch] handler constructed; wiring port events.", source: chrome-extension://ndcpkimcihhghdcddljkfmmjccdmcmof/background.rollup.js (6821)
+[27076:2024:1210/181540.878:ERROR:chrome\browser\task_manager\providers\fallback_task_provider.cc:126] Every renderer should have at least one task provided by a primary task provider. If a "Renderer" fallback task is shown, it is a bug. If you have repro steps, please file a new bug and tag it as a dependency of crbug.com/40528867.
+[27076:8736:1210/181541.442:ERROR:chrome\elevation_service\edge_elevation_service_browser_helper.cc:81] LaunchUpdateCmdElevatedAndWait:  hr = 80070002 with exit code: 32
+[27076:2024:1210/181541.658:INFO:CONSOLE:495] "[vite] connecting...", source: http://localhost:5174/@vite/client (495)
+[27076:2024:1210/181541.814:WARNING:chrome\browser\performance_manager\policies\page_discarding_helper.cc:173] Discarding multiple pages with target (kb): 0, discard_protected_tabs: 0
+[35104:35108:1210/181541.909:INFO:third_party\webrtc\rtc_base\cpu_info.cc:77] Available number of cores: 8
+[27076:2024:1210/181542.600:WARNING:chrome\browser\edge_pinned_sites\pinned_sites_cache.cc:304] Cache isn't initialized
+[27076:2024:1210/181542.620:INFO:CONSOLE:618] "[vite] connected.", source: http://localhost:5174/@vite/client (618)
+[27076:2024:1210/181542.682:WARNING:chrome\browser\edge_pinned_sites\pinned_sites_cache.cc:304] Cache isn't initialized
+[27076:2024:1210/181543.244:WARNING:chrome\browser\edge_pinned_sites\pinned_sites_cache.cc:304] Cache isn't initialized
