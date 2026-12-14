@@ -58,23 +58,36 @@ export function buildAudience() {
 
 export function buildPackages(onPick) {
   const grid = document.getElementById('package-grid');
+  if (!grid) return;
   CONFIG.packages.forEach(p => {
     const card = el('article', 'pkg-card');
     if (p.id === 'deluxe') card.dataset.featured = 'true';
     if (p.badge) card.append(el('span', 'pkg-badge', p.badge));
     card.append(el('h3', null, p.name));
-    card.append(el('div', 'pkg-price', `${p.price} <small>${CONFIG.currency}</small>`));
+
+    // سعر قبل/بعد التخفيض
+    const priceWrap = el('div', 'pkg-price-wrap');
+    if (p.priceBefore) {
+      priceWrap.append(el('span', 'pkg-price-before', `${p.priceBefore} ${CONFIG.currency}`));
+    }
+    priceWrap.append(el('div', 'pkg-price', `${p.price} <small>${CONFIG.currency}</small>`));
+    if (p.priceBefore) {
+      const saved = p.priceBefore - p.price;
+      priceWrap.append(el('span', 'pkg-saved', `وفّر ${saved} ${CONFIG.currency}`));
+    }
+    card.append(priceWrap);
     card.append(el('p', null, p.desc));
+
     const ul = el('ul');
     p.features.forEach(f => ul.append(el('li', null, f)));
     card.append(ul);
+
     const btn = el('button', 'btn ' + (p.id === 'deluxe' ? 'btn-gold' : 'btn-ghost'), 'اطلب هذه الباقة');
     btn.addEventListener('click', () => {
       state.pkg = p.id;
       window.dispatchEvent(new CustomEvent('gift:change-package', { detail: { pkg: p.id, price: p.price } }));
       const pkgSel = document.getElementById('f-pkg');
       if (pkgSel) pkgSel.value = p.id;
-      // ← ينزل للنموذج
       scrollToOrder(null);
       onPick && onPick(p);
     });
