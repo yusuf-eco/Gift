@@ -1,3 +1,4 @@
+import { inject } from '@vercel/analytics';
 import { CONFIG } from './config.js';
 import { initSmoothScroll } from './js/lenis.js';
 import { bindWhatsAppButtons, state } from './js/whatsapp.js';
@@ -6,6 +7,9 @@ import { initForm } from './js/form.js';
 import { initTracking, bindEvents, track } from './js/tracker.js';
 
 import { initStoryVideo } from './js/story-video.js';
+
+// Initialize Vercel Web Analytics
+inject();
 
 // إخفاء اللودر بعد أول رسم
 requestAnimationFrame(() => setTimeout(() => document.getElementById('loader')?.remove(), 200));
