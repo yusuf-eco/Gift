@@ -1,115 +1,79 @@
 import { CONFIG } from './config.js';
-import { initSmoothScroll } from './js/lenis.js';
 import { bindWhatsAppButtons, state } from './js/whatsapp.js';
-import { buildColors, buildAudience, buildPackages, buildGallery, buildReviews, buildFAQ, buildCTAElements } from './js/ui.js';
+import { buildColors, buildAudience, buildWhyList, buildOfferItems,
+         buildGallery, buildReviews, buildFAQ, buildCTAElements } from './js/ui.js';
 import { initForm } from './js/form.js';
-import { initTracking, bindEvents, track } from './js/tracker.js';
-
+import { initTracking, bindEvents } from './js/tracker.js';
 import { initStoryVideo } from './js/story-video.js';
 
-// إخفاء اللودر بعد أول رسم
-requestAnimationFrame(() => setTimeout(() => document.getElementById('loader')?.remove(), 200));
+/* ---- loader ---- */
+requestAnimationFrame(() =>
+  setTimeout(() => {
+    const l = document.getElementById('loader');
+    if (l) { l.classList.add('gone'); setTimeout(() => l.remove(), 450); }
+  }, 180)
+);
 
-// بناء الواجهة
-let onColor3D = () => {};
-buildColors(c => { onColor3D(c); track('SelectColor', { color: c.id }); });
+/* ---- build UI ---- */
+buildColors(c => {
+  window.dispatchEvent(new CustomEvent('gift:select-color', { detail: { color: c } }));
+});
 buildAudience();
-buildPackages(p => track('ChangePackage', { pkg: p.id, price: p.price }));
+buildWhyList();
+buildOfferItems();
 buildGallery();
 buildReviews();
 buildFAQ();
 buildCTAElements();
 initForm();
 bindWhatsAppButtons();
-initSmoothScroll();
-
-// التتبع: بعد ثانيتين (أو بعد موافقة إن أردت إضافة CMP لاحقًا)
-setTimeout(() => { initTracking(); bindEvents(); }, 2000);
-
-// تأثير الميل مع المؤشر على صورة Hero
-function initHeroTilt() {
-  const img = document.getElementById('hero-product-img');
-  if (!img || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const wrap = document.getElementById('hero-canvas-wrap');
-  wrap.addEventListener('pointermove', e => {
-    const r = wrap.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width  - 0.5) * 14; // ±7deg
-    const y = ((e.clientY - r.top)  / r.height - 0.5) * 10;
-    img.style.transform = `perspective(900px) rotateY(${x}deg) rotateX(${-y}deg) translateY(-6px)`;
-  });
-  wrap.addEventListener('pointerleave', () => {
-    img.style.transform = '';
-  });
-}
-initHeroTilt();
 initStoryVideo();
 
-// فيديو "شاهد الهدية": تشغيل تلقائي عند الظهور
+/* ---- tracking (delayed) ---- */
+setTimeout(() => { initTracking(); bindEvents(); }, 1800);
+
+/* ---- hero image tilt on desktop ---- */
+(function initHeroTilt() {
+  const img  = document.getElementById('hero-product-img');
+  const wrap = img?.parentElement;
+  if (!img || !wrap) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (matchMedia('(pointer: coarse)').matches) return; // skip on touch
+
+  wrap.addEventListener('pointermove', e => {
+    const r = wrap.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width  - 0.5) * 12;
+    const y = ((e.clientY - r.top)  / r.height - 0.5) *  9;
+    img.style.transform = `perspective(900px) rotateY(${x}deg) rotateX(${-y}deg) translateY(-6px)`;
+  });
+  wrap.addEventListener('pointerleave', () => { img.style.transform = ''; });
+})();
+
+/* ---- product video autoplay ---- */
 (function initProductVideo() {
   const v = document.getElementById('product-video');
   if (!v) return;
-
-  // حاول تشغيل فوري (يعمل إن كان muted)
   v.play().catch(() => {});
-
-  // IntersectionObserver: شغّل عند الدخول، أوقف عند الخروج
-  new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) {
-      v.play().catch(() => {});
-    } else {
-      v.pause();
-    }
+  new IntersectionObserver(([e]) => {
+    e.isIntersecting ? v.play().catch(() => {}) : v.pause();
   }, { threshold: 0.3 }).observe(v);
-
-  // بعد أي تفاعل بالصفحة: ارفع الصوت
-  const unmute = () => {
-    if (v.muted) {
-      v.muted = false;
-      v.volume = 0.85;
-    }
-    document.removeEventListener('click', unmute);
-    document.removeEventListener('touchstart', unmute);
-  };
-  document.addEventListener('click', unmute, { once: true });
-  document.addEventListener('touchstart', unmute, { once: true });
+  // unmute on first interaction
+  const unmute = () => { v.muted = false; v.volume = 0.8; };
+  document.addEventListener('click',      unmute, { once: true });
+  document.addEventListener('touchstart', unmute, { once: true, passive: true });
 })();
-document.getElementById('product-video')?.addEventListener('play', () => track('VideoPlay', { id: 'reel' }));
 
-// ===== 3D: تحميل ديناميكي =====
-async function init3D() {
-  const supported = (() => {
-    try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); }
-    catch { return false; }
-  })();
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!CONFIG.enable3D || !supported || reduced) return false;
-
-  const { initHeroScene, initStoryScene, setColor } = await import('./3d/experience.js');
-  onColor3D = c => setColor(c);
-  setColor(CONFIG.colors.find(c => c.id === state.color) || CONFIG.colors[0]);
-  // Hero 3D معطّل — نحتفظ فقط بمشهد السرد
-  // await initHeroScene();
-  await initStoryScene();
-  return true;
-}
-
-init3D().then(ok => {
-  if (!ok) {
-    // Fallback: hero-visual CSS مرئي تلقائيًا — فقط نزيل الـ canvas
-    document.getElementById('hero-canvas')?.remove();
-    document.getElementById('story-canvas')?.remove();
-    const fb = document.getElementById('story-fallback');
-    if (fb) {
-      fb.hidden = false;
-      [...fb.children].forEach((img, i) => setTimeout(() => img.classList.add('show'), i * 1200));
-    }
-    // تبديل لون العلبة CSS عند اختيار الألوان
-    onColor3D = c => {
-      document.querySelectorAll('.hv-box').forEach(el => {
-        el.style.background = `linear-gradient(145deg, ${c.hex}22, ${c.hex}44)`;
-        el.style.boxShadow = `0 20px 60px rgba(0,0,0,.55), 0 0 0 1px ${c.hex}60, inset 0 1px 0 rgba(255,255,255,.35)`;
-      });
-    };
-    import('./3d/fallback.js').then(m => m.initParallax());
+/* ---- gold dust particles ---- */
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const dust = document.createElement('div');
+  dust.className = 'gold-dust';
+  dust.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('span');
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDelay    = (Math.random() * 11) + 's';
+    s.style.animationDuration = (8 + Math.random() * 7) + 's';
+    dust.append(s);
   }
-});
+  document.body.append(dust);
+}

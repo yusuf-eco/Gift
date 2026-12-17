@@ -4,51 +4,67 @@ import { scrollToOrder } from './scroll.js';
 
 const el = (tag, cls, html) => {
   const e = document.createElement(tag);
-  if (cls) e.className = cls;
+  if (cls)      e.className = cls;
   if (html != null) e.innerHTML = html;
   return e;
 };
 
+/* ---- Colors ---- */
 export function buildColors(onPick) {
   const grid = document.getElementById('color-grid');
+  if (!grid) return;
+
   CONFIG.colors.forEach(c => {
-    const card = el('div', 'color-card');
-    card.dataset.color = c.id;
+    const card = el('button', 'color-card');
     card.setAttribute('aria-pressed', String(c.id === state.color));
-    const sw = el('div', 'color-swatch');
-    sw.style.background = `linear-gradient(135deg, ${c.hex}, ${c.hex}cc 60%, #00000030)`;
-    card.append(sw, el('h3', null, c.name));
-    const btn = el('button', 'btn btn-ghost btn-sm', 'اطلبه بهذا اللون');
-    btn.addEventListener('click', () => {
+    card.setAttribute('aria-label', c.name);
+    card.dataset.color = c.id;
+
+    const swatch = el('div', 'color-swatch');
+    swatch.style.background = c.hex;
+    swatch.style.boxShadow  = `0 3px 10px ${c.hex}88`;
+
+    card.append(swatch, el('span', 'color-name', c.name));
+    card.addEventListener('click', () => {
       state.color = c.id;
       localStorage.setItem('gift-color', c.id);
       grid.querySelectorAll('.color-card').forEach(x =>
         x.setAttribute('aria-pressed', String(x.dataset.color === c.id))
       );
-      document.documentElement.style.setProperty('--picked-color', c.hex);
       onPick && onPick(c);
-      window.dispatchEvent(new CustomEvent('gift:select-color', { detail: { color: c } }));
-      // ← ينزل للنموذج مع تحديد اللون
-      scrollToOrder(c.id);
     });
-    card.append(btn);
     grid.append(card);
   });
-  document.documentElement.style.setProperty('--picked-color', selectedColor().hex);
 }
 
+/* ---- Offer items ---- */
+export function buildOfferItems() {
+  const ul = document.getElementById('offer-items');
+  if (!ul) return;
+  CONFIG.offer.items.forEach(item => {
+    const li = el('li', 'offer-item');
+    li.append(
+      el('span', 'offer-item-check', '✓'),
+      el('span', null, item)
+    );
+    ul.append(li);
+  });
+}
+
+/* ---- Audience ---- */
 export function buildAudience() {
-  const items = [
-    ['👩', 'لأمك', 'هدية ينفع بها قلبها كل يوم'],
-    ['👨', 'لأبيك', 'رفيق صلاته وقراءته'],
-    ['💍', 'لزوجتك', 'هدية روحانية راقية'],
-    ['👰', 'للعروس', 'هدية العمر في ليلة العمر'],
-    ['🕋', 'للمعتمر والحاج', 'زاد الطريق'],
-    ['🌙', 'رمضان والعيد', 'هدية الموسم'],
-    ['🎉', 'النجاح والمولود', 'فرحة تُخلَّد'],
-    ['🏢', 'الشركات والجمعيات', 'هدايا موسمية للموظفين والمستفيدين'],
-  ];
   const grid = document.getElementById('audience-grid');
+  if (!grid) return;
+  const items = [
+    ['👩','لأمك',          'هدية ينفع بها قلبها كل يوم'],
+    ['👨','لأبيك',         'رفيق صلاته وقراءته'],
+    ['💍','لزوجتك',        'هدية روحانية راقية'],
+    ['👰','للعروس',         'هدية العمر في ليلة العمر'],
+    ['🕋','للمعتمر والحاج', 'زاد الطريق'],
+    ['🌙','رمضان والعيد',   'هدية الموسم'],
+    ['🎉','النجاح والمولود','فرحة تُخلَّد'],
+    ['🏢','الشركات',        'هدايا موسمية للموظفين'],
+  ];
   items.forEach(([icon, title, text]) => {
     const c = el('article', 'aud-card');
     c.append(el('span', 'tilt-icon', icon), el('h3', null, title), el('p', null, text));
@@ -56,106 +72,87 @@ export function buildAudience() {
   });
 }
 
-export function buildPackages(onPick) {
-  const grid = document.getElementById('package-grid');
-  if (!grid) return;
-  CONFIG.packages.forEach(p => {
-    const card = el('article', 'pkg-card');
-    if (p.id === 'deluxe') card.dataset.featured = 'true';
-    if (p.badge) card.append(el('span', 'pkg-badge', p.badge));
-    card.append(el('h3', null, p.name));
-
-    // سعر قبل/بعد التخفيض
-    const priceWrap = el('div', 'pkg-price-wrap');
-    if (p.priceBefore) {
-      priceWrap.append(el('span', 'pkg-price-before', `${p.priceBefore} ${CONFIG.currency}`));
-    }
-    priceWrap.append(el('div', 'pkg-price', `${p.price} <small>${CONFIG.currency}</small>`));
-    if (p.priceBefore) {
-      const saved = p.priceBefore - p.price;
-      priceWrap.append(el('span', 'pkg-saved', `وفّر ${saved} ${CONFIG.currency}`));
-    }
-    card.append(priceWrap);
-    card.append(el('p', null, p.desc));
-
-    const ul = el('ul');
-    p.features.forEach(f => ul.append(el('li', null, f)));
-    card.append(ul);
-
-    const btn = el('button', 'btn ' + (p.id === 'deluxe' ? 'btn-gold' : 'btn-ghost'), 'اطلب هذه الباقة');
-    btn.addEventListener('click', () => {
-      state.pkg = p.id;
-      window.dispatchEvent(new CustomEvent('gift:change-package', { detail: { pkg: p.id, price: p.price } }));
-      const pkgSel = document.getElementById('f-pkg');
-      if (pkgSel) pkgSel.value = p.id;
-      scrollToOrder(null);
-      onPick && onPick(p);
-    });
-    card.append(btn);
-    grid.append(card);
+/* ---- Why list ---- */
+export function buildWhyList() {
+  const list = document.getElementById('why-list');
+  if (!list) return;
+  const items = [
+    'هدية تُذكّر بك مع كل صلاة وقراءة، وأجرها يتجدد بإذن الله',
+    'كل شيء جاهز في علبة واحدة — لا تحتار ولا تبحث',
+    'فخامة تبدو أغلى من سعرها',
+    'تصل إليك وتدفع عند الاستلام',
+    'توصيل سريع لكل مدن المغرب',
+  ];
+  items.forEach(text => {
+    const item = el('div', 'why-item');
+    item.append(el('div', 'why-check', '✦'), el('span', 'why-text', text));
+    list.append(item);
   });
-  const bulkNote = document.getElementById('bulk-note');
-  if (bulkNote) bulkNote.textContent =
-    `خصم ${CONFIG.bulkDiscount.percent}% عند طلب ${CONFIG.bulkDiscount.minQty} علب أو أكثر`;
 }
 
+/* ---- Gallery ---- */
 export function buildGallery() {
-  const images = [
-    ['/images/1.jpeg', 'صورة المنتج الأولى — علبة أجمل هدية'],
-    ['/images/2.jpeg', 'صورة المنتج الثانية — علبة أجمل هدية'],
-    ['/images/3.jpeg', 'صورة المنتج الثالثة — علبة أجمل هدية'],
-    ['/images/4.jpeg', 'صورة المنتج الرابعة — علبة أجمل هدية'],
-    ['/images/5.jpeg', 'صورة المنتج الخامسة — علبة أجمل هدية'],
-    ['/images/6.jpeg', 'صورة المنتج السادسة — علبة أجمل هدية'],
-  ];
   const grid = document.getElementById('gallery-grid');
+  if (!grid) return;
+  const images = [
+    ['/images/1.jpeg', 'صورة المنتج 1'],
+    ['/images/2.jpeg', 'صورة المنتج 2'],
+    ['/images/3.jpeg', 'صورة المنتج 3'],
+    ['/images/4.jpeg', 'صورة المنتج 4'],
+    ['/images/5.jpeg', 'صورة المنتج 5'],
+    ['/images/6.jpeg', 'صورة المنتج 6'],
+  ];
   images.forEach(([src, alt]) => {
-    const item = el('button', 'gal-item');
-    item.setAttribute('aria-label', alt);
+    const btn = el('button', 'gal-item');
+    btn.setAttribute('aria-label', alt);
     const img = new Image();
-    img.loading = 'lazy'; img.width = 480; img.height = 360; img.alt = alt;
+    img.loading = 'lazy'; img.width = 400; img.height = 400; img.alt = alt;
     img.src = src;
     img.onerror = () => { img.onerror = null; img.src = '/images/placeholder-product.svg'; };
-    item.append(img);
-    item.addEventListener('click', () => openLightbox(img.currentSrc || src, alt));
-    grid.append(item);
+    btn.append(img);
+    btn.addEventListener('click', () => openLightbox(img.currentSrc || src, alt));
+    grid.append(btn);
   });
 }
 
+/* ---- Lightbox ---- */
 export function openLightbox(src, alt) {
   const lb = document.getElementById('lightbox');
+  if (!lb) return;
   document.getElementById('lightbox-img').src = src;
   document.getElementById('lightbox-img').alt = alt || '';
   lb.hidden = false;
-  window.dispatchEvent(new CustomEvent('gift:lightbox-open'));
 }
 
+/* ---- Reviews ---- */
 export function buildReviews() {
   const grid = document.getElementById('reviews-grid');
+  if (!grid) return;
   CONFIG.reviews.forEach(r => {
     const card = el('article', 'review-card');
-    if (r.placeholder) card.dataset.placeholder = 'true';
     card.append(
-      el('div', 'stars', '★'.repeat(r.rating)),
-      el('p', null, r.text),
-      el('div', 'who', `${r.name} — ${r.city}`)
+      el('div', 'stars', '★'.repeat(r.rating || 5)),
+      el('p',   null,    r.text),
+      el('div', 'who',   `${r.name} — ${r.city}`)
     );
     grid.append(card);
   });
 }
 
+/* ---- FAQ ---- */
 export function buildFAQ() {
   const faqs = [
-    ['كم مدة التوصيل؟',                       `عادة ${CONFIG.delivery.time}.`],
-    ['هل الدفع عند الاستلام؟',                 'نعم، تعاين الطلب وتدفع للموزع.'],
-    ['هل يمكن كتابة اسم على المصحف أو العلبة؟','نعم في باقة VIP.'],
-    ['هل يمكن اختيار لون مختلف لكل قطعة؟',    'الألوان منسقة، وللطلبات الخاصة راسلنا عبر واتساب.'],
-    ['هل أستطيع الاستبدال؟',                   CONFIG.delivery.exchange],
-    ['ما مقاس المصحف والسجادة؟',              `المصحف: ${CONFIG.sizes.quran}. السجادة: ${CONFIG.sizes.rug}.`],
-    ['هل تتوفر عروض للكميات؟',                `نعم، خصم ${CONFIG.bulkDiscount.percent}% عند ${CONFIG.bulkDiscount.minQty} علب أو أكثر.`],
+    ['كم مدة التوصيل؟',                       CONFIG.delivery.time + '.'],
+    ['هل الدفع عند الاستلام؟',                 'نعم، تعاين الطلب وتدفع للموزع. لا شيء مسبقًا.'],
+    ['ما اللون الأكثر طلبًا؟',                 'الأخضر الزمردي والعنابي الملكي الأكثر مبيعًا.'],
+    ['هل يمكن اختيار لون مختلف؟',              'الألوان منسقة داخل كل مجموعة. للطلبات الخاصة راسلنا.'],
+    ['هل أستطيع الاستبدال؟',                   CONFIG.delivery.exchange + '.'],
     ['هل التوصيل لكل مدن المغرب؟',            'نعم، مع اختلاف الكلفة والمدة حسب المدينة.'],
+    ['كيف أطلب أكثر من علبة؟',               'ضع الكمية المطلوبة في النموذج، أو راسلنا لعروض الجملة.'],
+    ['ما مقاس السجادة والمصحف؟',              'المصحف: 17×24سم. السجادة: 70×110سم تقريبًا.'],
   ];
   const list = document.getElementById('faq-list');
+  if (!list) return;
   faqs.forEach(([q, a]) => {
     const item = el('details', 'faq-item');
     item.append(el('summary', 'faq-q', q), el('div', 'faq-a', a));
@@ -172,71 +169,47 @@ export function buildFAQ() {
   });
 }
 
+/* ---- CTA Elements ---- */
 export function buildCTAElements() {
-  const priceEl = document.getElementById('cta-price');
-  if (priceEl) priceEl.textContent = CONFIG.packages.find(p => p.id === 'deluxe').price;
-  const yearEl = document.getElementById('year');
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
+  // year
+  const yr = document.getElementById('year');
+  if (yr) yr.textContent = new Date().getFullYear();
 
-  // شريط CTA يختفي عند ظهور النموذج
-  const bar = document.getElementById('cta-bar');
+  // stock note
+  const note = document.getElementById('stock-note');
+  if (note) note.textContent = 'الكمية المتوفرة محدودة — اطلب قبل النفاذ';
+
+  // sticky bar: hide when order section visible
+  const bar  = document.getElementById('cta-bar');
   const form = document.getElementById('order');
   if (bar && form) {
     new IntersectionObserver(([e]) =>
-      bar.classList.toggle('hidden', e.isIntersecting), { threshold: .2 }
+      bar.classList.toggle('hidden', e.isIntersecting), { threshold: .15 }
     ).observe(form);
   }
 
-  // عدّاد المخزون
-  const note = document.getElementById('stock-note');
-  if (note) {
-    if (CONFIG.counter.enabled) {
-      if (CONFIG.counter.realStock) {
-        let n = CONFIG.counter.realStock;
-        note.innerHTML = `بقي فقط <span class="count">${n}</span> ${CONFIG.counter.label}`;
-      } else {
-        note.textContent = CONFIG.counter.label;
-      }
-    } else {
-      note.remove();
-    }
-  }
+  // lightbox close
+  const closeLB = () => {
+    const lb = document.getElementById('lightbox');
+    if (lb) lb.hidden = true;
+  };
+  document.getElementById('lightbox-close')?.addEventListener('click', closeLB);
+  document.getElementById('lightbox')?.addEventListener('click', e => {
+    if (e.target.id === 'lightbox') closeLB();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLB(); });
 
-  // جزيئات ذهبية
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const dust = el('div', 'gold-dust');
-    dust.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 14; i++) {
-      const s = el('span');
-      s.style.left = Math.random() * 100 + '%';
-      s.style.animationDelay = (Math.random() * 12) + 's';
-      s.style.animationDuration = (9 + Math.random() * 8) + 's';
-      dust.append(s);
-    }
-    document.body.append(dust);
-  }
-
-  // tilt للبطاقات
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // tilt cards
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      !matchMedia('(pointer: coarse)').matches) {
     document.querySelectorAll('[data-tilt]').forEach(card => {
       card.addEventListener('pointermove', e => {
         const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - .5;
-        const y = (e.clientY - r.top) / r.height - .5;
-        card.style.transform = `perspective(600px) rotateX(${-y * 8}deg) rotateY(${x * 8}deg)`;
+        const x = (e.clientX - r.left) / r.width  - .5;
+        const y = (e.clientY - r.top)  / r.height - .5;
+        card.style.transform = `perspective(600px) rotateX(${-y*7}deg) rotateY(${x*7}deg)`;
       });
       card.addEventListener('pointerleave', () => { card.style.transform = ''; });
     });
   }
-
-  // lightbox
-  const closeLightbox = () => {
-    const lb = document.getElementById('lightbox');
-    if (lb) lb.hidden = true;
-  };
-  document.getElementById('lightbox-close')?.addEventListener('click', closeLightbox);
-  document.getElementById('lightbox')?.addEventListener('click', e => {
-    if (e.target.id === 'lightbox') closeLightbox();
-  });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
 }
